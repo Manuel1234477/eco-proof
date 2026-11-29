@@ -1055,6 +1055,44 @@ h3 {
   background: var(--surface);
 }
 
+/*
+ * A row's confirm step (Delete, Reject, Mark paid…) opens as a dialog in the
+ * middle of the screen, not as a popover hanging under its row.
+ *
+ * Hanging under the row it was clipped: `overflow-x: auto` on the wrap clips
+ * vertically too, so an absolutely positioned card below the last row was cut
+ * down to a sliver and the button looked like it did nothing. Letting the wrap
+ * overflow instead breaks any table wider than its wrap (it spills off the
+ * page, popover with it). A fixed card escapes the wrap's clipping at every
+ * width, since nothing between it and the viewport sets a transform.
+ *
+ * The open summary's ::before is a full-screen backdrop. It is part of the
+ * summary, so clicking anywhere outside the card closes the dialog, with no
+ * JavaScript.
+ */
+.table-wrap .confirm[open] > summary::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  cursor: default;
+}
+
+/* Centred by `inset: 0; margin: auto`, not a transform: the `disclose`
+   animation below fills `both` and would pin `transform: none` over it. */
+.table-wrap .confirm[open] > .confirm-body {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  margin: auto;
+  height: fit-content;
+  width: min(26rem, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - 2 * var(--gutter));
+  overflow-y: auto;
+  white-space: normal;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
